@@ -9,6 +9,9 @@ import { allowedOrigins, env } from "./env.js";
  *  - Google OAuth
  *  - Custom user fields with safe server-side defaults
  */
+const isProduction =
+  env.nodeEnv === "production" || env.betterAuthUrl.startsWith("https://");
+
 export const auth = betterAuth({
   appName: "PixelMart",
   baseURL: env.betterAuthUrl,
@@ -81,6 +84,15 @@ export const auth = betterAuth({
   },
   advanced: {
     cookiePrefix: "pixelmart",
+    // The client and API are deployed on different Vercel domains, so the
+    // session cookie must be sent on cross-site requests in production.
+    useSecureCookies: isProduction,
+    defaultCookieAttributes: {
+      httpOnly: true,
+      sameSite: isProduction ? "none" : "lax",
+      secure: isProduction,
+      path: "/",
+    },
   },
 });
 
